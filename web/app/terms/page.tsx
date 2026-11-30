@@ -2,9 +2,10 @@
 
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
+import ContactLink from '@/components/ui/ContactLink'
 
 export default function TermsPage() {
-  const updated = 'June 13, 2026'
+  const updated = 'November 29, 2026'
 
   return (
     <div className="min-h-dvh py-8 px-4">
@@ -52,11 +53,7 @@ export default function TermsPage() {
             <h2 className="font-semibold text-gray-900 text-base">3. Your Account</h2>
             <p>
               You are responsible for keeping your password secure and for all activity that
-              occurs under your account. Notify us immediately at{' '}
-              <a href="mailto:support@pawfectmatch.app" className="text-[#e05a4e] underline">
-                support@pawfectmatch.app
-              </a>{' '}
-              if you believe your account has been compromised.
+              occurs under your account. Notify us immediately through <ContactLink topic="account" /> if you believe your account has been compromised.
             </p>
           </section>
 
@@ -94,7 +91,18 @@ export default function TermsPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="font-semibold text-gray-900 text-base">7. Disclaimer of Warranties</h2>
+            <h2 className="font-semibold text-gray-900 text-base">7. Sponsors &amp; Partner Links</h2>
+            <p>
+              Pawfect Match is free for adopters and rescues and is supported by local sponsors.
+              Sponsored content is always labeled &ldquo;Sponsored&rdquo; and is never presented as a
+              pet listing. Some links to retailers or insurers may be affiliate or referral links,
+              which means we may earn a commission if you buy — at no extra cost to you. A sponsor
+              covering a pet&apos;s adoption fee does not change the rescue&apos;s adoption process.
+            </p>
+          </section>
+
+          <section className="space-y-2">
+            <h2 className="font-semibold text-gray-900 text-base">8. Disclaimer of Warranties</h2>
             <p>
               Pawfect Match is provided &quot;as is&quot; without warranties of any kind. We make no
               guarantees that the service will be uninterrupted, error-free, or that any
@@ -104,7 +112,7 @@ export default function TermsPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="font-semibold text-gray-900 text-base">8. Limitation of Liability</h2>
+            <h2 className="font-semibold text-gray-900 text-base">9. Limitation of Liability</h2>
             <p>
               To the maximum extent permitted by law, Pawfect Match shall not be liable for
               any indirect, incidental, or consequential damages arising from your use of the
@@ -114,7 +122,7 @@ export default function TermsPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="font-semibold text-gray-900 text-base">9. Changes to These Terms</h2>
+            <h2 className="font-semibold text-gray-900 text-base">10. Changes to These Terms</h2>
             <p>
               We may update these Terms from time to time. Continued use of the service after
               changes constitutes your acceptance of the new Terms. We will update the &quot;last
@@ -123,7 +131,7 @@ export default function TermsPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="font-semibold text-gray-900 text-base">10. Governing Law</h2>
+            <h2 className="font-semibold text-gray-900 text-base">11. Governing Law</h2>
             <p>
               These Terms are governed by the laws of the United States. Any disputes shall be
               resolved in the courts of competent jurisdiction.
@@ -131,17 +139,15 @@ export default function TermsPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="font-semibold text-gray-900 text-base">11. Contact</h2>
+            <h2 className="font-semibold text-gray-900 text-base">12. Contact</h2>
             <p>
-              Questions about these Terms?{' '}
-              <a href="mailto:support@pawfectmatch.app" className="text-[#e05a4e] underline">
-                support@pawfectmatch.app
-              </a>
+              Questions about these Terms? Reach us through <ContactLink />.
             </p>
           </section>
 
           <div className="pt-4 border-t border-gray-100 flex gap-4 text-xs text-gray-400">
             <Link href="/privacy" className="hover:text-gray-600">Privacy Policy</Link>
+            <Link href="/contact" className="hover:text-gray-600">Contact</Link>
             <Link href="/" className="hover:text-gray-600">Browse pets</Link>
           </div>
 

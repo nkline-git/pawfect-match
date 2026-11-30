@@ -7,6 +7,8 @@ import Image from 'next/image'
 import { X, ChevronLeft, ChevronRight, MapPin, ExternalLink, Globe } from 'lucide-react'
 import type { UnifiedPet, PetPreferences } from '@/types'
 import SponsoredBanner from '@/components/ui/SponsoredBanner'
+import SponsorshipBadge from '@/components/ui/SponsorshipBadge'
+import { reportListingHref } from '@/lib/contact'
 
 // Shorten breed strings: "Domestic Short Hair / Mixed (short coat)" → "Domestic Short Hair"
 // Also trims RG compound breeds like "Parakeet - Other" → "Parakeet"
@@ -331,6 +333,9 @@ export default function AnimalDetailSheet({
               </div>
             )}
 
+            {/* Sponsored adoption credit (local partner-rescue pets) */}
+            <SponsorshipBadge petId={animal.isLocal ? animal.id : null} />
+
             {/* Description */}
             {animal.description && (
               <p className="text-sm text-gray-600 leading-relaxed mb-5">{animal.description}</p>
@@ -412,6 +417,12 @@ export default function AnimalDetailSheet({
             <div className="mt-5">
               <SponsoredBanner placement="detail" inline />
             </div>
+
+            <p className="text-center mt-4">
+              <a href={reportListingHref(animal)} className="text-[11px] text-gray-400 underline hover:text-gray-600">
+                Report a problem with this listing
+              </a>
+            </p>
           </div>
         </div>
       </div>

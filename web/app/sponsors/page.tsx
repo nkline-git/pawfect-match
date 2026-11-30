@@ -20,8 +20,8 @@ const PACKAGES = [
     value: 'adoption',
     icon: '🧡',
     title: 'Sponsored adoptions',
-    body: 'Cover adoption fees for pets at partner rescues, with your business credited on those pets. Great goodwill — and a new client at the start of a pet’s life with their family.',
-    status: 'Coming soon — tell us you’re interested',
+    body: 'Cover adoption fees for pets at partner rescues, with “Adoption fee sponsored by your business” shown on those pets. Great goodwill — and a new client at the start of a pet’s life with their family.',
+    status: null,
   },
   {
     value: 'presenting',

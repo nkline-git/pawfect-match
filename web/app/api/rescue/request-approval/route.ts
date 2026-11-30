@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 import { sendEmail, APPROVAL_RECIPIENT } from '@/lib/email'
 import { lookupEin, einErrorMessage, type EinLookup } from '@/lib/ein'
+import { SITE_URL } from '@/lib/site'
 
 // POST /api/rescue/request-approval  { ein?: string }
 // A draft rescue submits its page for review. An EIN is optional but, when
@@ -111,7 +112,7 @@ export async function POST(request: Request) {
       </table>
       <p>
         Review in the
-        <a href="${process.env.NEXT_PUBLIC_APP_URL ?? 'https://pawfect-match-khaki.vercel.app'}/admin">moderation dashboard</a>
+        <a href="${SITE_URL}/admin">moderation dashboard</a>
         — Verify publishes their page.
       </p>
     `,

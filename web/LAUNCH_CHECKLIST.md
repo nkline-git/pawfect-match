@@ -1,6 +1,47 @@
 # 🚀 Pawfect Match — Launch Checklist
 
-_Last updated: October 12, 2026_
+_Last updated: November 29, 2026_
+
+## 🧰 Ready before you buy anything (Nov 29, 2026)
+
+Everything below is built and live; each piece switches on with a setting,
+so nothing has to change in the code when you buy the domain or join a
+program.
+
+**Database:** run `supabase/migrations/017_contact_and_sponsored_adoptions.sql`
+after 016 (contact-form inbox + sponsored adoptions). Tested with every
+earlier migration against a real Postgres (PGlite), 23 behavior checks.
+
+| What | Where | Switch it on |
+|---|---|---|
+| Contact form (replaces the dead support@ address) | /contact, linked from Privacy, Terms, login, profile | Works now — emails you and lands in /admin → Reports → Messages |
+| "Report a problem with this listing" | every pet page and detail sheet | Works now — opens /contact pre-filled with the pet |
+| Sponsored adoptions ("$150 adoption fee sponsored by …") | /admin → Ads → Sponsored adoptions | After 017 — pick a partner-rescue pet, sponsor, amount |
+| Printable sponsor pitch sheet | /sponsors/kit (Print / Save as PDF) | Works now; shows your domain once it's set |
+| Chewy affiliate links + FTC disclosure | Shop | Set `NEXT_PUBLIC_CHEWY_AFFILIATE_URL` in Vercel, redeploy |
+| Pet-insurance referral card | Saved page | Set `NEXT_PUBLIC_INSURANCE_REFERRAL_URL` + `NEXT_PUBLIC_INSURANCE_PARTNER`, redeploy |
+| Public support email | Privacy, Terms, contact page | Set `NEXT_PUBLIC_SUPPORT_EMAIL`, redeploy (optional) |
+
+### Domain day — in this order
+1. Buy the domain (Cloudflare Registrar recommended).
+2. **Vercel → Project → Settings → Domains → Add** the domain (and `www`);
+   add the DNS records Vercel shows in Cloudflare (DNS only / grey cloud).
+   Set the old `pawfect-match-khaki.vercel.app` to redirect to the new domain.
+3. **Vercel → Settings → Environment Variables:** `NEXT_PUBLIC_APP_URL=https://yourdomain.com`
+   (Production), then **Redeploy**. Sitemap, robots.txt, share previews,
+   admin email links, and the pitch sheet all follow it.
+4. **Supabase → Authentication → URL Configuration:** Site URL =
+   `https://yourdomain.com`; add `https://yourdomain.com/**` to Redirect URLs
+   (keep the vercel.app one until the redirect is live). Without this,
+   sign-up/confirm/password-reset emails link to the old address.
+5. Optional: **Cloudflare → Email → Email Routing:** forward
+   `support@yourdomain.com` to your inbox, then set `NEXT_PUBLIC_SUPPORT_EMAIL`
+   and redeploy.
+6. Optional: verify the domain in **Resend** so notifications come from
+   `@yourdomain.com` instead of `onboarding@resend.dev` (then update the
+   `from` address in `lib/email.ts`).
+7. Optional: add the domain to **Google Search Console** and submit
+   `https://yourdomain.com/sitemap.xml`.
 
 ## 💼 Sponsor tools (Oct 18, 2026)
 
@@ -21,8 +62,7 @@ How to sell and run a sponsorship:
    page with views, clicks, and click rate by day (last 30 days + all time).
    No visitor data is collected or shown.
 
-Not built yet: "Sponsored adoptions" (fee sponsorship badges on pets) — the
-sponsor page lists it as coming soon so you can gauge interest first.
+Sponsored adoptions are built (Nov 29) — see the table above.
 
 ## 🔍 Production audit (Oct 12, 2026): real pets only
 
@@ -39,9 +79,9 @@ sponsor page lists it as coming soon so you can gauge interest first.
    themselves) from the browser, and draft rescues' pets are readable through
    the API. After it: only an admin's Verify publishes a rescue, and draft
    pets are visible only to their own rescue.
-3. **Fix the support email.** Privacy Policy and Terms list
-   `support@pawfectmatch.app`, but that domain doesn't exist — every privacy
-   or support request bounces. Choose a real address.
+3. ~~**Fix the support email.**~~ Done (Nov 29): Privacy and Terms now point to
+   the /contact form; add `NEXT_PUBLIC_SUPPORT_EMAIL` later if you want an
+   address shown too.
 4. **Deploy** (push to master).
 
 ### What the audit found and fixed

@@ -21,6 +21,7 @@ import { haversineMiles, applyPreferences, localPetToUnified } from '@/lib/match
 import { prefsToParams } from '@/lib/rescuegroups'
 import { rememberVisitorCoords } from '@/lib/sponsors'
 import SponsoredBanner from '@/components/ui/SponsoredBanner'
+import SponsorshipBadge from '@/components/ui/SponsorshipBadge'
 import { RADIUS_MIN, RADIUS_STEP, RADIUS_ANY, SLIDER_ANY, radiusToSlider, sliderToRadius, formatRadius } from '@/lib/radius'
 
 
@@ -928,6 +929,9 @@ export default function BrowsePage() {
                       {pet.isLocal ? '🏠' : <Globe size={10} />}
                       {pet.orgName}
                     </span>
+                    {pet.isLocal && (
+                      <div className="mt-1"><SponsorshipBadge petId={pet.id} variant="chip" /></div>
+                    )}
                   </div>
 
                   {isPhotoFetching ? (

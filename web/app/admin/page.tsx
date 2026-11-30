@@ -12,6 +12,9 @@ import type { SponsoredAd, AdPlacement } from '@/types'
 import CityAutocomplete from '@/components/ui/CityAutocomplete'
 import { geocodeCity } from '@/lib/geocode'
 import { ctr } from '@/lib/sponsors'
+import { SITE_HOST } from '@/lib/site'
+import ContactInbox from '@/components/admin/ContactInbox'
+import PetSponsorships from '@/components/admin/PetSponsorships'
 
 const PLACEMENTS: { value: AdPlacement; label: string }[] = [
   { value: 'match',     label: '“It’s a match!” popup' },
@@ -541,7 +544,7 @@ export default function AdminPage() {
                 </a>
               </div>
               {inquiries.length === 0 ? (
-                <p className="text-xs text-gray-500">No inquiries yet. Share yoursite/sponsors with local pet businesses.</p>
+                <p className="text-xs text-gray-500">No inquiries yet. Share {SITE_HOST}/sponsors with local pet businesses — or print the <a href="/sponsors/kit" target="_blank" rel="noopener noreferrer" className="underline">sponsor pitch sheet</a>.</p>
               ) : (
                 <ul className="divide-y divide-gray-100">
                   {inquiries.map(q => (
@@ -575,6 +578,9 @@ export default function AdminPage() {
                 </ul>
               )}
             </div>
+
+            {/* Fee sponsorships on partner-rescue pets (migration 017) */}
+            <PetSponsorships />
 
             <button
               onClick={() => { resetAdForm(); setShowAdForm(v => !v) }}
@@ -915,6 +921,9 @@ export default function AdminPage() {
         {/* ── REPORTS TAB ── */}
         {mainTab === 'reports' && (
         <>
+        {/* Contact-form messages (migration 017) */}
+        <ContactInbox />
+
         {/* Stats */}
         <div className="grid grid-cols-3 gap-2 mb-4">
           {(['all', 'pending', 'actioned'] as const).map(s => (

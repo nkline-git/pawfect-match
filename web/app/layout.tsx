@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
 import ViewportHeightFix from '@/components/ui/ViewportHeightFix'
+import { SITE_URL } from '@/lib/site'
 import './globals.css'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
@@ -16,7 +17,7 @@ export const viewport: Viewport = {
 
 // ── Rich metadata ──────────────────────────────────────────────────
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'),
+  metadataBase: new URL(SITE_URL),
   title: {
     default:  'Pawfect Match — Find Your Perfect Rescue Pet',
     template: '%s | Pawfect Match',

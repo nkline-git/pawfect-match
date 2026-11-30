@@ -499,6 +499,7 @@ export default function ProfilePage() {
                 <div className="flex justify-center gap-4 text-[11px] text-gray-400 pt-1">
                   <Link href="/privacy" className="hover:text-gray-600 underline">Privacy Policy</Link>
                   <Link href="/terms" className="hover:text-gray-600 underline">Terms of Service</Link>
+                  <Link href="/contact" className="hover:text-gray-600 underline">Contact</Link>
                 </div>
               </div>
             </>

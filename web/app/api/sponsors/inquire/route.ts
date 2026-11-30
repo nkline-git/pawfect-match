@@ -52,6 +52,7 @@ export async function POST(request: Request) {
   const email = await sendEmail({
     to: APPROVAL_RECIPIENT,
     subject: `💼 New sponsor inquiry: ${fields.business_name}`,
+    replyTo: fields.email,
     html: `
       <h2>New sponsor inquiry</h2>
       <table cellpadding="4">

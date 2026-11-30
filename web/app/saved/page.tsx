@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { Heart, MapPin, Loader2, User } from 'lucide-react'
 import BottomNav from '@/components/ui/BottomNav'
 import SponsoredBanner from '@/components/ui/SponsoredBanner'
+import InsuranceCard from '@/components/ui/InsuranceCard'
 import Link from 'next/link'
 import AnimalDetailSheet, { shortBreed, formatAge, adoptionLink } from '@/components/AnimalDetailSheet'
 import type { Pet, SavedRGAnimal, UnifiedPet } from '@/types'
@@ -338,6 +339,9 @@ export default function SavedPage() {
                   })}
                 </>
               )}
+
+              {/* Pet-insurance referral (hidden until configured) */}
+              <InsuranceCard />
             </div>
           )}
         </div>

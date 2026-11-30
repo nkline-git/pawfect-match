@@ -12,6 +12,8 @@ import {
 } from 'lucide-react'
 import type { Pet } from '@/types'
 import { safeUrl } from '@/lib/rescuegroups'
+import SponsorshipBadge from '@/components/ui/SponsorshipBadge'
+import { reportListingHref } from '@/lib/contact'
 
 const SPECIES_EMOJI: Record<string, string> = {
   dog: '🐕', cat: '🐱', rabbit: '🐰', bird: '🦜',
@@ -273,6 +275,9 @@ export default function PetDetailPage() {
               )}
             </div>
 
+            {/* Sponsored adoption credit */}
+            <SponsorshipBadge petId={pet.id} />
+
             {/* Traits */}
             {pet.traits.length > 0 && (
               <div className="mb-4">
@@ -420,6 +425,12 @@ export default function PetDetailPage() {
             </p>
           </>
         )}
+
+        <p className="text-center mb-6">
+          <Link href={reportListingHref(pet)} className="text-xs text-white/60 underline hover:text-white">
+            Report a problem with this listing
+          </Link>
+        </p>
       </div>
     </div>
 

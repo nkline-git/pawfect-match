@@ -10,6 +10,9 @@ import CityStateSearch from '@/components/ui/CityStateSearch'
 import { parseStateFromCity, stripStateFromCity } from '@/lib/usStates'
 import { createClient } from '@/lib/supabase/client'
 import { geocodeCity } from '@/lib/geocode'
+import { affiliateUrl, shopLinksAreAffiliate } from '@/lib/affiliate'
+
+const AFFILIATE = shopLinksAreAffiliate()
 
 // Big-box chain classification now happens server-side (app/api/nearby-stores)
 function haversine(lat1: number, lon1: number, lat2: number, lon2: number) {
@@ -80,9 +83,9 @@ const PRODUCTS: Product[] = [
 function ProductCard({ p }: { p: Product }) {
   return (
     <a
-      href={p.url}
+      href={affiliateUrl(p.url)}
       target="_blank"
-      rel="noopener noreferrer"
+      rel={AFFILIATE ? 'noopener noreferrer sponsored' : 'noopener noreferrer'}
       className="bg-white rounded-2xl shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#e05a4e]"
     >
       <div className="h-24 bg-gray-50 flex items-center justify-center" aria-hidden="true">
@@ -589,11 +592,13 @@ export default function ShopPage() {
             ))}
           </div>
 
-          {/* What these links are — no affiliate tracking is attached to them.
-              If affiliate links are added later, restore an FTC disclosure here. */}
-          <p className="text-[10px] text-gray-400 text-center px-4 pb-4 pt-2 leading-relaxed">
+          {/* What these links are. With NEXT_PUBLIC_CHEWY_AFFILIATE_URL set they
+              carry affiliate tracking, so the FTC disclosure switches on. */}
+          <p className="text-[10px] text-gray-500 text-center px-4 pb-4 pt-2 leading-relaxed">
             Product links open Chewy.com, where current prices, availability, and reviews are listed.
-            Pawfect Match isn&apos;t paid for these links.
+            {AFFILIATE
+              ? ' Pawfect Match earns a small commission on purchases through these links, at no extra cost to you — it helps keep the app free for rescues.'
+              : ' Pawfect Match isn’t paid for these links.'}
           </p>
 
         </div>{/* end scrollable */}

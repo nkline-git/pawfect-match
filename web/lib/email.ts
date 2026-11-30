@@ -7,11 +7,13 @@ export const APPROVAL_RECIPIENT =
   process.env.APPROVAL_EMAIL ?? 'nick.kline0@gmail.com'
 
 export async function sendEmail({
-  to, subject, html,
+  to, subject, html, replyTo,
 }: {
   to: string
   subject: string
   html: string
+  /** Lets the owner answer a form submission by just hitting Reply */
+  replyTo?: string
 }): Promise<{ sent: boolean; reason?: string }> {
   const key = process.env.RESEND_API_KEY
   if (!key) return { sent: false, reason: 'RESEND_API_KEY not configured' }
@@ -31,6 +33,7 @@ export async function sendEmail({
         to: [to],
         subject,
         html,
+        ...(replyTo ? { reply_to: replyTo } : {}),
       }),
     })
     if (!res.ok) {

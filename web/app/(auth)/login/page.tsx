@@ -249,6 +249,8 @@ export default function LoginPage() {
         <a href="/terms" className="hover:text-white/70 transition-colors">Terms of Service</a>
         <span className="mx-2">·</span>
         <a href="/privacy" className="hover:text-white/70 transition-colors">Privacy Policy</a>
+        <span className="mx-2">·</span>
+        <a href="/contact" className="hover:text-white/70 transition-colors">Contact</a>
       </p>
     </div>
   )

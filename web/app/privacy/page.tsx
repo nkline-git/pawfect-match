@@ -2,9 +2,10 @@
 
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
+import ContactLink from '@/components/ui/ContactLink'
 
 export default function PrivacyPage() {
-  const updated = 'June 13, 2026'
+  const updated = 'November 29, 2026'
 
   return (
     <div className="min-h-dvh py-8 px-4">
@@ -62,6 +63,21 @@ export default function PrivacyPage() {
                   Pets you save or like are stored in your account (Supabase database) or
                   locally in your browser&apos;s localStorage for animals sourced from
                   RescueGroups.org. This data is used only to power the Saved Pets page.
+                </p>
+              </div>
+              <div>
+                <p className="font-medium text-gray-800">Messages you send us</p>
+                <p>
+                  If you use our contact form or sponsor inquiry form, we keep your name, email, and
+                  message so we can reply. We never add you to a mailing list.
+                </p>
+              </div>
+              <div>
+                <p className="font-medium text-gray-800">Sponsored content</p>
+                <p>
+                  Sponsored messages are chosen in your browser using the approximate area you search
+                  in. We count how many times each one is shown and clicked — totals only. Sponsors
+                  never receive information about you.
                 </p>
               </div>
               <div>
@@ -133,11 +149,7 @@ export default function PrivacyPage() {
             <p>
               Your account data is retained for as long as your account is active. Community posts
               and saved pets are retained until you delete them or close your account. You can
-              delete your account by emailing us at{' '}
-              <a href="mailto:support@pawfectmatch.app" className="text-[#e05a4e] underline">
-                support@pawfectmatch.app
-              </a>
-              .
+              delete your account by contacting us through <ContactLink topic="account" />.
             </p>
           </section>
 
@@ -160,11 +172,7 @@ export default function PrivacyPage() {
               <li>Export your data in a portable format</li>
             </ul>
             <p>
-              To exercise any of these rights, email{' '}
-              <a href="mailto:support@pawfectmatch.app" className="text-[#e05a4e] underline">
-                support@pawfectmatch.app
-              </a>
-              .
+              To exercise any of these rights, contact us through <ContactLink topic="account" />.
             </p>
           </section>
 
@@ -180,15 +188,13 @@ export default function PrivacyPage() {
           <section className="space-y-2">
             <h2 className="font-semibold text-gray-900 text-base">9. Contact</h2>
             <p>
-              Questions about this Privacy Policy?{' '}
-              <a href="mailto:support@pawfectmatch.app" className="text-[#e05a4e] underline">
-                support@pawfectmatch.app
-              </a>
+              Questions about this Privacy Policy? Reach us through <ContactLink />.
             </p>
           </section>
 
           <div className="pt-4 border-t border-gray-100 flex gap-4 text-xs text-gray-400">
             <Link href="/terms" className="hover:text-gray-600">Terms of Service</Link>
+            <Link href="/contact" className="hover:text-gray-600">Contact</Link>
             <Link href="/" className="hover:text-gray-600">Browse pets</Link>
           </div>
 
