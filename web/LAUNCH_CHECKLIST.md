@@ -1,6 +1,12 @@
 # 🚀 Pawfect Match — Launch Checklist
 
-_Last updated: November 29, 2026_
+_Last updated: November 30, 2026_
+
+> ✅ **Nov 30, 2026: production database is up to date.** Demo data removed
+> (all sanity counts 0) and migrations 015, 016, 017 applied in the Supabase
+> SQL editor, then verified from the public API: draft/private tables are
+> unreadable to visitors, the sponsor-report RPC exists, and the live feed
+> shows only real RescueGroups listings.
 
 ## 🧰 Ready before you buy anything (Nov 29, 2026)
 
