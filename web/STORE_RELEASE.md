@@ -18,7 +18,7 @@ your production domain · Node.js + JDK 17 (Bubblewrap installs its own if missi
 1. **Package the app with Bubblewrap:**
    ```bash
    npm i -g @bubblewrap/cli
-   bubblewrap init --manifest https://pawfect-match-khaki.vercel.app/manifest.json
+   bubblewrap init --manifest https://pawfectmatch.app/manifest.json
    #   applicationId: app.pawfectmatch.twa   (or your own reverse-domain id)
    #   answer prompts; it generates an Android project + signing keystore
    bubblewrap build

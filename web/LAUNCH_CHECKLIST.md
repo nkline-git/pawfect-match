@@ -28,6 +28,12 @@ earlier migration against a real Postgres (PGlite), 23 behavior checks.
 | Pet-insurance referral card | Saved page | Set `NEXT_PUBLIC_INSURANCE_REFERRAL_URL` + `NEXT_PUBLIC_INSURANCE_PARTNER`, redeploy |
 | Public support email | Privacy, Terms, contact page | Set `NEXT_PUBLIC_SUPPORT_EMAIL`, redeploy (optional) |
 
+### Domain day — DONE Dec 1, 2026 (pawfectmatch.app, registered at Squarespace)
+
+DNS at Squarespace: A @ 216.198.79.1, A @ 64.29.17.1, CNAME www → Vercel; www and the old
+vercel.app address 308-redirect to https://pawfectmatch.app. `NEXT_PUBLIC_APP_URL` updated + redeployed.
+The steps below are kept for reference.
+
 ### Domain day — in this order
 1. Buy the domain (Cloudflare Registrar recommended).
 2. **Vercel → Project → Settings → Domains → Add** the domain (and `www`);
@@ -325,7 +331,7 @@ You'll need to click through those yourself:
 ## Deploy steps
 
 1. Commit the pending lint/build fixes, push to GitHub → Vercel picks it up
-   (already connected — the site is live at pawfect-match-khaki.vercel.app)
+   (already connected — the site is live at https://pawfectmatch.app; the old pawfect-match-khaki.vercel.app address 308-redirects there)
 2. Confirm environment variables are set in the Vercel dashboard:
    - `NEXT_PUBLIC_SUPABASE_URL` (same as .env.local)
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`

@@ -2,7 +2,7 @@
 // a custom domain is a single environment-variable change in Vercel
 // (NEXT_PUBLIC_APP_URL), followed by a redeploy.
 
-const DEFAULT_URL = 'https://pawfect-match-khaki.vercel.app'
+const DEFAULT_URL = 'https://pawfectmatch.app'
 
 /** Absolute site origin without a trailing slash, e.g. https://pawfectmatch.com */
 export const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || DEFAULT_URL).replace(/\/+$/, '')
