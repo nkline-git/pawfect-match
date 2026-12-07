@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Eye, EyeOff, Loader2 } from 'lucide-react'
+import { safeNext } from '@/lib/safeNext'
 
 type Mode = 'login' | 'signup'
 
@@ -36,7 +37,7 @@ export default function LoginPage() {
       if (mode === 'login') {
         const { error } = await supabase.auth.signInWithPassword({ email, password })
         if (error) { setError(error.message); return }
-        const next = new URLSearchParams(window.location.search).get('next') ?? '/'
+        const next = safeNext(new URLSearchParams(window.location.search).get('next'))
         router.push(next)
         router.refresh()
       } else {

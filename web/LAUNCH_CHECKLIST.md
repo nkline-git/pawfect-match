@@ -32,6 +32,7 @@ earlier migration against a real Postgres (PGlite), 23 behavior checks.
 
 DNS at Squarespace: A @ 216.198.79.1, A @ 64.29.17.1, CNAME www → Vercel; www and the old
 vercel.app address 308-redirect to https://pawfectmatch.app. `NEXT_PUBLIC_APP_URL` updated + redeployed.
+Supabase Auth Site URL + Redirect URLs updated Dec 6; Google sign-in verified on the new domain.
 The steps below are kept for reference.
 
 ### Domain day — in this order

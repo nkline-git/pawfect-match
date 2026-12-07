@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { safeNext } from '@/lib/safeNext'
 
 const PROTECTED  = ['/profile', '/rescue/dashboard', '/rescue/setup', '/onboarding', '/admin']
 const AUTH_PAGES = ['/login', '/signup']
@@ -43,8 +44,7 @@ export async function proxy(request: NextRequest) {
 
   // Redirect logged-in users away from auth pages — honoring `next` if present
   if (user && AUTH_PAGES.some(p => path === p)) {
-    const next = request.nextUrl.searchParams.get('next')
-    const dest = next && next.startsWith('/') && !next.startsWith('//') ? next : '/'
+    const dest = safeNext(request.nextUrl.searchParams.get('next'))
     return NextResponse.redirect(new URL(dest, request.url))
   }
 
