@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { sendEmail, APPROVAL_RECIPIENT } from '@/lib/email'
+import { limitFormPost, countLinks } from '@/lib/rateLimit'
 
 // POST /api/sponsors/inquire — "Become a sponsor" form. Stores the inquiry
 // (sponsor_inquiries, migration 016; visible in /admin → Ads) and emails the
@@ -10,7 +11,17 @@ import { sendEmail, APPROVAL_RECIPIENT } from '@/lib/email'
 const PACKAGES = ['local', 'adoption', 'presenting', 'other'] as const
 const LIMITS = { business_name: 200, contact_name: 200, email: 320, phone: 50, website: 500, city: 200, message: 2000 }
 
+const MAX_LINKS = 3
+
 export async function POST(request: Request) {
+  const limited = limitFormPost(request, 'sponsors')
+  if (!limited.ok) {
+    return NextResponse.json(
+      { error: 'Too many messages from your connection. Please wait a few minutes and try again.' },
+      { status: 429, headers: { 'Retry-After': String(limited.retryAfterSec) } },
+    )
+  }
+
   let body: Record<string, unknown>
   try { body = await request.json() } catch { return NextResponse.json({ error: 'Invalid request' }, { status: 400 }) }
 
@@ -42,6 +53,10 @@ export async function POST(request: Request) {
     if (typeof v === 'string' && v.length > max) {
       return NextResponse.json({ error: 'One of the fields is too long.' }, { status: 400 })
     }
+  }
+
+  if (countLinks(fields.message ?? '') > MAX_LINKS) {
+    return NextResponse.json({ error: `Please include no more than ${MAX_LINKS} links.` }, { status: 400 })
   }
 
   const supabase = await createClient()

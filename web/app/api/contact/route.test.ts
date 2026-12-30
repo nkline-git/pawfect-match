@@ -20,11 +20,13 @@ vi.mock('@/lib/email', () => ({
 }))
 
 import { POST } from './route'
+import { resetRateLimits } from '@/lib/rateLimit'
 
 const post = (body: unknown) => POST(new Request('http://x/api/contact', { method: 'POST', body: JSON.stringify(body) }))
 const VALID = { name: 'Sam', email: 'sam@example.com', topic: 'account', message: 'Please delete my account.' }
 
 beforeEach(() => {
+  resetRateLimits()
   h.inserted = []
   h.insertError = null
   h.emailSent = true
@@ -70,5 +72,23 @@ describe('POST /api/contact', () => {
     expect((await post(VALID)).status).toBe(200)
     h.emailSent = false
     expect((await post(VALID)).status).toBe(503)
+  })
+
+  it('rejects link-stuffed messages', async () => {
+    const res = await post({ ...VALID, message: 'buy https://a.com https://b.com https://c.com https://d.com' })
+    expect(res.status).toBe(400)
+    expect(h.inserted).toEqual([])
+  })
+
+  it('rate-limits one visitor to 5 messages per 15 minutes', async () => {
+    const from = (ip: string) => POST(new Request('http://x/api/contact', {
+      method: 'POST', headers: { 'x-forwarded-for': ip }, body: JSON.stringify(VALID),
+    }))
+    for (let i = 0; i < 5; i++) expect((await from('198.51.100.9')).status).toBe(200)
+    const blocked = await from('198.51.100.9')
+    expect(blocked.status).toBe(429)
+    expect(Number(blocked.headers.get('Retry-After'))).toBeGreaterThan(0)
+    expect(h.inserted).toHaveLength(5)
+    expect((await from('198.51.100.10')).status).toBe(200)
   })
 })

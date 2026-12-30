@@ -50,9 +50,9 @@ The steps below are kept for reference.
 5. Optional: **Cloudflare → Email → Email Routing:** forward
    `support@yourdomain.com` to your inbox, then set `NEXT_PUBLIC_SUPPORT_EMAIL`
    and redeploy.
-6. Optional: verify the domain in **Resend** so notifications come from
-   `@yourdomain.com` instead of `onboarding@resend.dev` (then update the
-   `from` address in `lib/email.ts`).
+6. ✅ Done Dec 30: pawfectmatch.app is verified in **Resend**; app
+   notifications send from `noreply@pawfectmatch.app` (`lib/email.ts`, which
+   falls back to `onboarding@resend.dev` if Resend refuses the domain).
 7. Optional: add the domain to **Google Search Console** and submit
    `https://yourdomain.com/sitemap.xml`.
 

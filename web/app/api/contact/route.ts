@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { sendEmail, APPROVAL_RECIPIENT } from '@/lib/email'
+import { limitFormPost, countLinks } from '@/lib/rateLimit'
 import { isContactTopic, topicLabel } from '@/lib/contact'
 
 // POST /api/contact — the site's contact form (support, privacy requests,
@@ -10,7 +11,17 @@ import { isContactTopic, topicLabel } from '@/lib/contact'
 
 const LIMITS = { name: 200, email: 320, message: 4000, pet_name: 200, pet_ref: 200, page_url: 500 }
 
+const MAX_LINKS = 3
+
 export async function POST(request: Request) {
+  const limited = limitFormPost(request, 'contact')
+  if (!limited.ok) {
+    return NextResponse.json(
+      { error: 'Too many messages from your connection. Please wait a few minutes and try again.' },
+      { status: 429, headers: { 'Retry-After': String(limited.retryAfterSec) } },
+    )
+  }
+
   let body: Record<string, unknown>
   try { body = await request.json() } catch { return NextResponse.json({ error: 'Invalid request' }, { status: 400 }) }
 
@@ -39,6 +50,10 @@ export async function POST(request: Request) {
     if (typeof v === 'string' && v.length > max) {
       return NextResponse.json({ error: 'Your message is too long.' }, { status: 400 })
     }
+  }
+
+  if (countLinks(fields.message ?? '') > MAX_LINKS) {
+    return NextResponse.json({ error: `Please include no more than ${MAX_LINKS} links.` }, { status: 400 })
   }
 
   const supabase = await createClient()

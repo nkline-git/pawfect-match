@@ -20,11 +20,13 @@ vi.mock('@/lib/email', () => ({
 }))
 
 import { POST } from './route'
+import { resetRateLimits } from '@/lib/rateLimit'
 
 const post = (body: unknown) => POST(new Request('http://x/api/sponsors/inquire', { method: 'POST', body: JSON.stringify(body) }))
 const VALID = { business_name: 'Smith Family Vet', contact_name: 'Sam Smith', email: 'sam@vet.example', package: 'local', city: 'San Diego, CA' }
 
 beforeEach(() => {
+  resetRateLimits()
   h.inserted = []
   h.insertError = null
   h.emailSent = true
