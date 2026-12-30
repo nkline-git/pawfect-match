@@ -1,10 +1,11 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { geocodeCity } from './geocode'
+import { geocodeCity, suggestPlaces, reverseGeocode } from './geocode'
+
+const ok = (body: unknown) => vi.fn().mockResolvedValue({ ok: true, json: async () => body })
+const urlOf = (spy: ReturnType<typeof vi.fn>) => new URL(spy.mock.calls[0][0], 'http://localhost')
 
 describe('geocodeCity', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals()
-  })
+  afterEach(() => { vi.unstubAllGlobals() })
 
   it('returns null for an empty/whitespace-only city without calling fetch', async () => {
     const fetchSpy = vi.fn()
@@ -13,16 +14,17 @@ describe('geocodeCity', () => {
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
-  it('parses lat/lon from a successful Nominatim response', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true,
-      json: async () => [{ lat: '37.6872', lon: '-97.3301' }],
-    }))
-    const result = await geocodeCity('Wichita, KS')
-    expect(result).toEqual({ lat: 37.6872, lon: -97.3301 })
+  it('asks our own /api/geo/search route, never a third-party geocoder', async () => {
+    const fetchSpy = ok({ lat: 37.6872, lon: -97.3301, label: 'Wichita, KS' })
+    vi.stubGlobal('fetch', fetchSpy)
+    expect(await geocodeCity(' Wichita, KS ')).toEqual({ lat: 37.6872, lon: -97.3301 })
+    const url = urlOf(fetchSpy)
+    expect(url.pathname).toBe('/api/geo/search')
+    expect(url.searchParams.get('q')).toBe('Wichita, KS')
   })
 
-  it('returns null when Nominatim returns an empty array (no match)', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => [] }))
+  it('returns null on a 404 (no match)', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, json: async () => ({ error: 'Location not found' }) }))
     expect(await geocodeCity('Nowhereville')).toBeNull()
   })
 
@@ -31,36 +33,34 @@ describe('geocodeCity', () => {
     expect(await geocodeCity('Wichita, KS')).toBeNull()
   })
 
-  it('adds postalcode params for a 5-digit zip', async () => {
-    const fetchSpy = vi.fn().mockResolvedValue({ ok: true, json: async () => [{ lat: '1', lon: '2' }] })
+  it('returns null for a malformed body', async () => {
+    vi.stubGlobal('fetch', ok({ lat: 'abc' }))
+    expect(await geocodeCity('Wichita, KS')).toBeNull()
+  })
+})
+
+describe('suggestPlaces / reverseGeocode', () => {
+  afterEach(() => { vi.unstubAllGlobals() })
+
+  it('passes the query and state through to /api/geo/suggest', async () => {
+    const fetchSpy = ok({ suggestions: [{ city: 'Springfield', state: 'IL', label: 'Springfield, IL' }] })
     vi.stubGlobal('fetch', fetchSpy)
-    await geocodeCity('67202')
-    const url = new URL(fetchSpy.mock.calls[0][0])
-    expect(url.searchParams.get('postalcode')).toBe('67202')
-    expect(url.searchParams.get('country')).toBe('us')
-    // Nominatim 400s when free-text q is mixed with structured fields
-    expect(url.searchParams.get('q')).toBeNull()
+    expect(await suggestPlaces('spring', 'IL')).toHaveLength(1)
+    const url = urlOf(fetchSpy)
+    expect(url.pathname).toBe('/api/geo/suggest')
+    expect(url.searchParams.get('q')).toBe('spring')
+    expect(url.searchParams.get('state')).toBe('IL')
   })
 
-  it('treats a ZIP+4 as its 5-digit zip', async () => {
-    const fetchSpy = vi.fn().mockResolvedValue({ ok: true, json: async () => [{ lat: '1', lon: '2' }] })
+  it('reverse-geocodes through /api/geo/reverse', async () => {
+    const fetchSpy = ok({ city: 'San Diego', state: 'CA', label: 'San Diego, CA' })
     vi.stubGlobal('fetch', fetchSpy)
-    await geocodeCity('67202-1234')
-    const url = new URL(fetchSpy.mock.calls[0][0])
-    expect(url.searchParams.get('postalcode')).toBe('67202')
+    expect(await reverseGeocode(32.7, -117.1)).toBe('San Diego, CA')
+    expect(urlOf(fetchSpy).pathname).toBe('/api/geo/reverse')
   })
 
-  it('returns null on an HTTP error response', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, json: async () => ({ error: {} }) }))
-    expect(await geocodeCity('92101')).toBeNull()
-  })
-
-  it('does not add postalcode params for a city name', async () => {
-    const fetchSpy = vi.fn().mockResolvedValue({ ok: true, json: async () => [{ lat: '1', lon: '2' }] })
-    vi.stubGlobal('fetch', fetchSpy)
-    await geocodeCity('Wichita, KS')
-    const url = new URL(fetchSpy.mock.calls[0][0])
-    expect(url.searchParams.get('postalcode')).toBeNull()
-    expect(url.searchParams.get('q')).toBe('Wichita, KS')
+  it('reverseGeocode returns null on failure', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('down')))
+    expect(await reverseGeocode(0, 0)).toBeNull()
   })
 })

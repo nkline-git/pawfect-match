@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { MapPin, Search } from 'lucide-react'
 import { US_STATES } from '@/lib/usStates'
+import { suggestPlaces } from '@/lib/geocode'
 
 type Suggestion = { key: string; city: string; state: string }
 
@@ -35,35 +36,17 @@ export default function CityStateSearch({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (q.length < 2) { setSuggestions([]); setOpen(false); return }
 
+    const ctrl  = new AbortController()
     const timer = setTimeout(async () => {
       try {
-        const params = new URLSearchParams({
-          q: state ? `${q}, ${state}` : q,
-          format: 'json', limit: '5', countrycodes: 'us',
-          addressdetails: '1', featuretype: 'city',
-        })
-        const res  = await fetch(`https://nominatim.openstreetmap.org/search?${params}`,
-          { headers: { 'Accept-Language': 'en-US,en' } })
-        const json = await res.json()
-        const seen = new Set<string>()
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const items: Suggestion[] = (Array.isArray(json) ? json : []).map((r: any) => {
-          const a = r.address ?? {}
-          const cityName = a.city ?? a.town ?? a.village ?? r.name
-          const stateAbbr = typeof a['ISO3166-2-lvl4'] === 'string' ? a['ISO3166-2-lvl4'].split('-')[1] : ''
-          return { key: String(r.place_id), city: cityName ?? String(r.display_name), state: stateAbbr }
-        }).filter((s: Suggestion) => {
-          const dedupeKey = `${s.city}|${s.state}`
-          if (!s.city || seen.has(dedupeKey)) return false
-          seen.add(dedupeKey)
-          return true
-        })
+        const items: Suggestion[] = (await suggestPlaces(q, state || undefined, ctrl.signal))
+          .map(r => ({ key: r.label, city: r.city, state: r.state }))
         setSuggestions(items)
         setOpen(items.length > 0)
         setHighlight(-1)
       } catch { /* suggestions are best-effort — manual input + search still works */ }
-    }, 350)
-    return () => clearTimeout(timer)
+    }, 250)
+    return () => { clearTimeout(timer); ctrl.abort() }
   }, [city, state])
 
   useEffect(() => {

@@ -15,6 +15,7 @@ import AnimalDetailSheet, {
 } from '@/components/AnimalDetailSheet'
 import FiltersSheet from '@/components/ui/FiltersSheet'
 import CityAutocomplete from '@/components/ui/CityAutocomplete'
+import { reverseGeocode } from '@/lib/geocode'
 import type { PetSpecies, PetPreferences, SavedRGAnimal, UnifiedPet } from '@/types'
 import { RG_SAVED_KEY, RG_SEEN_KEY, HIDE_MATCH_POPUP_KEY, GUEST_PREFS_KEY, GUEST_RADIUS_KEY } from '@/types'
 import { haversineMiles, applyPreferences, localPetToUnified } from '@/lib/matching'
@@ -278,16 +279,8 @@ export default function BrowsePage() {
   const requestGeolocation = () => {
     if (!navigator.geolocation) return
     navigator.geolocation.getCurrentPosition(async pos => {
-      try {
-        const r = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?lat=${pos.coords.latitude}&lon=${pos.coords.longitude}&format=json`,
-          { headers: { 'User-Agent': 'PawfectMatch/1.0 (pet-adoption-app)' } }
-        )
-        const d = await r.json()
-        const city  = d.address?.city ?? d.address?.town ?? d.address?.village ?? d.address?.county
-        const state = d.address?.state_code ?? d.address?.state
-        if (city) saveGuestCity(state ? `${city}, ${state}` : city)
-      } catch { /* noop */ }
+      const place = await reverseGeocode(pos.coords.latitude, pos.coords.longitude)
+      if (place) saveGuestCity(place)
     }, () => { /* user denied */ })
   }
 

@@ -53,6 +53,8 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    // api/geo: the city lookups are public and fire on every keystroke, so
+    // skip the Supabase session refresh for them
+    '/((?!_next/static|_next/image|favicon.ico|api/geo/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 }

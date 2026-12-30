@@ -2,10 +2,12 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { MapPin } from 'lucide-react'
+import { suggestPlaces } from '@/lib/geocode'
 
 type Suggestion = { key: string; label: string }
 
-// City input with validated suggestions from Nominatim (OpenStreetMap).
+// City input with validated suggestions from our own Census place table
+// (/api/geo/suggest).
 // Free typing still works, but picking a suggestion guarantees a value the
 // geocoder can resolve — typos and unknown towns break radius search.
 export default function CityAutocomplete({
@@ -42,37 +44,17 @@ export default function CityAutocomplete({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (q.length < 2) { setSuggestions([]); setOpen(false); return }
 
+    const ctrl  = new AbortController()
     const timer = setTimeout(async () => {
       try {
-        const params = new URLSearchParams({
-          q, format: 'json', limit: '5', countrycodes: 'us',
-          addressdetails: '1', featuretype: 'city',
-        })
-        const res  = await fetch(`https://nominatim.openstreetmap.org/search?${params}`,
-          { headers: { 'Accept-Language': 'en-US,en' } })
-        const json = await res.json()
-        const seen = new Set<string>()
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const items: Suggestion[] = (Array.isArray(json) ? json : []).map((r: any) => {
-          const a = r.address ?? {}
-          const city = a.city ?? a.town ?? a.village ?? r.name
-          // "US-KS" → "KS"
-          const stateIso = typeof a['ISO3166-2-lvl4'] === 'string' ? a['ISO3166-2-lvl4'].split('-')[1] : null
-          return {
-            key:   String(r.place_id),
-            label: city ? (stateIso ? `${city}, ${stateIso}` : city) : String(r.display_name),
-          }
-        }).filter((s: Suggestion) => {
-          if (!s.label || seen.has(s.label)) return false
-          seen.add(s.label)
-          return true
-        })
+        const items: Suggestion[] = (await suggestPlaces(q, undefined, ctrl.signal))
+          .map(r => ({ key: r.label, label: r.label }))
         setSuggestions(items)
         setOpen(items.length > 0)
         setHighlight(-1)
       } catch { /* suggestions are best-effort — manual input still works */ }
-    }, 350)
-    return () => clearTimeout(timer)
+    }, 250)
+    return () => { clearTimeout(timer); ctrl.abort() }
   }, [value])
 
   // Close when clicking outside

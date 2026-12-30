@@ -1,29 +1,39 @@
-// Geocode a US city string ("Wichita, KS") or zip ("67202") via Nominatim.
+// Geocode a US city string ("Wichita, KS") or zip ("67202") for client
+// components. Lookups run on our own /api/geo/search route (Census data —
+// see lib/geo/lookup.ts); server code should import lib/geo/lookup directly.
 // Best-effort: returns null on any failure — callers treat coords as optional.
-//
-// Nominatim rejects a request that mixes free-text `q` with structured fields
-// like `postalcode` (HTTP 400), so a zip goes out as a structured query alone.
-export function geocodeParams(location: string): URLSearchParams {
-  const trimmed = location.trim()
-  const zip = trimmed.match(/^(\d{5})(-\d{4})?$/)?.[1]
-  return new URLSearchParams(zip
-    ? { postalcode: zip, country: 'us', format: 'json', limit: '1' }
-    : { q: trimmed, countrycodes: 'us', format: 'json', limit: '1' })
-}
-
 export async function geocodeCity(city: string): Promise<{ lat: number; lon: number } | null> {
   const trimmed = city.trim()
   if (!trimmed) return null
   try {
-    const res = await fetch(`https://nominatim.openstreetmap.org/search?${geocodeParams(trimmed)}`, {
-      headers: { 'Accept-Language': 'en-US,en', 'User-Agent': 'PawfectMatch/1.0 (pet-adoption-app)' },
-    })
+    const res = await fetch(`/api/geo/search?${new URLSearchParams({ q: trimmed })}`)
     if (!res.ok) return null
     const json = await res.json()
-    if (!Array.isArray(json) || json.length === 0) return null
-    const lat = parseFloat(json[0].lat)
-    const lon = parseFloat(json[0].lon)
+    const lat = Number(json?.lat)
+    const lon = Number(json?.lon)
     return Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon } : null
+  } catch {
+    return null
+  }
+}
+
+export type PlaceSuggestion = { city: string; state: string; label: string }
+
+export async function suggestPlaces(q: string, state?: string, signal?: AbortSignal): Promise<PlaceSuggestion[]> {
+  const params = new URLSearchParams({ q })
+  if (state) params.set('state', state)
+  const res = await fetch(`/api/geo/suggest?${params}`, { signal })
+  if (!res.ok) return []
+  const json = await res.json()
+  return Array.isArray(json?.suggestions) ? json.suggestions : []
+}
+
+export async function reverseGeocode(lat: number, lon: number): Promise<string | null> {
+  try {
+    const res = await fetch(`/api/geo/reverse?${new URLSearchParams({ lat: String(lat), lon: String(lon) })}`)
+    if (!res.ok) return null
+    const json = await res.json()
+    return typeof json?.label === 'string' ? json.label : null
   } catch {
     return null
   }
