@@ -10,9 +10,6 @@ import CityStateSearch from '@/components/ui/CityStateSearch'
 import { parseStateFromCity, stripStateFromCity } from '@/lib/usStates'
 import { createClient } from '@/lib/supabase/client'
 import { geocodeCity } from '@/lib/geocode'
-import { affiliateUrl, shopLinksAreAffiliate } from '@/lib/affiliate'
-
-const AFFILIATE = shopLinksAreAffiliate()
 
 // Big-box chain classification now happens server-side (app/api/nearby-stores)
 function haversine(lat1: number, lon1: number, lat2: number, lon2: number) {
@@ -38,72 +35,6 @@ type Store = {
   website?: string
   address?: string
   chain: boolean
-}
-
-// ── Product catalogue ──────────────────────────────────────────────
-const CATEGORIES = [
-  { label: 'All',      value: 'all',      icon: '🛍️' },
-  { label: 'Food',     value: 'food',     icon: '🥩' },
-  { label: 'Toys',     value: 'toys',     icon: '🎾' },
-  { label: 'Beds',     value: 'beds',     icon: '🛏️' },
-  { label: 'Grooming', value: 'grooming', icon: '✂️' },
-  { label: 'Health',   value: 'health',   icon: '💊' },
-  { label: 'Travel',   value: 'travel',   icon: '🚗' },
-]
-
-// Curated list of real, widely-sold products. Each links to a Chewy.com
-// search for that product, where the actual price, stock, and reviews are
-// shown. No prices, ratings, review counts, or deal badges are stored here:
-// they change constantly and can't be kept accurate from a static list.
-type Product = {
-  id: string; category: string; name: string; sub: string
-  emoji: string; brand: string; url: string
-}
-
-const PRODUCTS: Product[] = [
-  { id:'1',  category:'food',     name:"Hill's Science Diet",          sub:'Adult Chicken & Barley',      emoji:'🥩', brand:"Hill's",        url:'https://www.chewy.com/s?query=hills+science+diet' },
-  { id:'2',  category:'food',     name:'Blue Buffalo Life Protection', sub:'Adult Chicken & Brown Rice',  emoji:'🐟', brand:'Blue Buffalo',  url:'https://www.chewy.com/s?query=blue+buffalo+life+protection' },
-  { id:'3',  category:'food',     name:'Purina Pro Plan',              sub:'High Protein Salmon & Rice',  emoji:'🥣', brand:'Purina',        url:'https://www.chewy.com/s?query=purina+pro+plan+salmon' },
-  { id:'4',  category:'food',     name:'Royal Canin Indoor',           sub:'Adult Dry Cat Food',          emoji:'🐱', brand:'Royal Canin',   url:'https://www.chewy.com/s?query=royal+canin+indoor+adult' },
-  { id:'5',  category:'toys',     name:'KONG Classic',                 sub:'Durable Rubber Chew Toy',     emoji:'🎾', brand:'KONG',          url:'https://www.chewy.com/s?query=kong+classic' },
-  { id:'6',  category:'toys',     name:'Chuckit! Ultra Ball',          sub:'High Bounce Fetch Ball',      emoji:'⚽', brand:'Chuckit!',      url:'https://www.chewy.com/s?query=chuckit+ultra+ball' },
-  { id:'7',  category:'toys',     name:'Nina Ottosson Dog Puzzle',     sub:'Interactive Puzzle Toy',      emoji:'🧩', brand:'Outward Hound', url:'https://www.chewy.com/s?query=nina+ottosson+dog+puzzle' },
-  { id:'8',  category:'toys',     name:'Yeowww! Catnip Banana',        sub:'Organic Catnip Toy',          emoji:'🍌', brand:'Yeowww!',       url:'https://www.chewy.com/s?query=yeowww+catnip+banana' },
-  { id:'9',  category:'beds',     name:'PetFusion Ultimate Lounge',    sub:'Memory Foam Dog Bed',         emoji:'🛏️', brand:'PetFusion',     url:'https://www.chewy.com/s?query=petfusion+ultimate+lounge' },
-  { id:'10', category:'beds',     name:'K&H Thermo-Kitty',             sub:'Self-Warming Cat Bed',        emoji:'🌡️', brand:'K&H',           url:'https://www.chewy.com/s?query=kh+thermo+kitty' },
-  { id:'11', category:'grooming', name:'FURminator Deshedding Tool',   sub:'For Long-Hair Dogs',          emoji:'✂️', brand:'FURminator',    url:'https://www.chewy.com/s?query=furminator+deshedding' },
-  { id:'12', category:'grooming', name:"Burt's Bees Dog Shampoo",      sub:'Hypoallergenic, Tearless',    emoji:'🛁', brand:"Burt's Bees",   url:'https://www.chewy.com/s?query=burts+bees+dog+shampoo' },
-  { id:'13', category:'health',   name:'Zesty Paws Multivitamin',      sub:'Chewable Bites for Dogs',     emoji:'💊', brand:'Zesty Paws',    url:'https://www.chewy.com/s?query=zesty+paws+multivitamin' },
-  { id:'14', category:'health',   name:'Vetri-Science Composure',      sub:'Calming Supplement for Dogs', emoji:'🌿', brand:'Vetri-Science', url:'https://www.chewy.com/s?query=vetri+science+composure' },
-  { id:'15', category:'travel',   name:'Kurgo Tru-Fit Harness',        sub:'Car Safety Harness',          emoji:'🚗', brand:'Kurgo',         url:'https://www.chewy.com/s?query=kurgo+tru-fit+harness' },
-  { id:'16', category:'travel',   name:'Ruffwear Front Range Pack',    sub:'Dog Hiking Backpack',         emoji:'🎒', brand:'Ruffwear',      url:'https://www.chewy.com/s?query=ruffwear+front+range+pack' },
-]
-
-// ── Product card ───────────────────────────────────────────────────
-function ProductCard({ p }: { p: Product }) {
-  return (
-    <a
-      href={affiliateUrl(p.url)}
-      target="_blank"
-      rel={AFFILIATE ? 'noopener noreferrer sponsored' : 'noopener noreferrer'}
-      className="bg-white rounded-2xl shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#e05a4e]"
-    >
-      <div className="h-24 bg-gray-50 flex items-center justify-center" aria-hidden="true">
-        <span className="text-5xl">{p.emoji}</span>
-      </div>
-      <div className="p-2.5 flex flex-col flex-1">
-        <p className="text-[10px] text-gray-400 mb-0.5">{p.brand}</p>
-        <p className="text-xs font-semibold text-gray-900 leading-tight line-clamp-2 mb-1">{p.name}</p>
-        <p className="text-[10px] text-gray-400 line-clamp-1 mb-2">{p.sub}</p>
-        <div
-          className="mt-auto w-full py-1.5 rounded-xl text-white text-[11px] font-semibold text-center flex items-center justify-center gap-1"
-          style={{ backgroundColor: '#e05a4e' }}
-        >
-          See price on Chewy <ExternalLink size={9} />
-        </div>
-      </div>
-    </a>
-  )
 }
 
 // ── Store card ─────────────────────────────────────────────────────
@@ -536,9 +467,6 @@ function NearbyStores() {
 
 // ── Main page ──────────────────────────────────────────────────────
 export default function ShopPage() {
-  const [cat, setCat] = useState('all')
-  const products = cat === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.category === cat)
-
   return (
     <div className="app-shell-height flex items-start justify-center px-3 py-2 overflow-hidden">
       <div className="w-full max-w-[390px] h-full flex flex-col overflow-hidden">
@@ -552,7 +480,6 @@ export default function ShopPage() {
               <span className="text-gray-900"> Shop</span>
             </span>
           </div>
-          <span className="text-xs font-medium text-gray-400 bg-gray-100 px-2 py-1 rounded-full">via Chewy</span>
         </header>
 
         {/* Scrollable content */}
@@ -566,40 +493,6 @@ export default function ShopPage() {
 
           {/* Nearby stores from OpenStreetMap */}
           <NearbyStores />
-
-          {/* Category filter */}
-          <div className="flex gap-2 mb-3 overflow-x-auto scrollbar-none px-1">
-            {CATEGORIES.map(c => (
-              <button
-                key={c.value}
-                onClick={() => setCat(c.value)}
-                className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-medium whitespace-nowrap border transition-all flex-shrink-0 ${
-                  cat === c.value
-                    ? 'text-white border-transparent'
-                    : 'bg-white text-gray-600 border-gray-200'
-                }`}
-                style={cat === c.value ? { backgroundColor: '#e05a4e', borderColor: '#e05a4e' } : {}}
-              >
-                <span>{c.icon}</span>{c.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Product grid */}
-          <div className="grid grid-cols-2 gap-3 pb-2">
-            {products.map(p => (
-              <ProductCard key={p.id} p={p} />
-            ))}
-          </div>
-
-          {/* What these links are. With NEXT_PUBLIC_CHEWY_AFFILIATE_URL set they
-              carry affiliate tracking, so the FTC disclosure switches on. */}
-          <p className="text-[10px] text-gray-500 text-center px-4 pb-4 pt-2 leading-relaxed">
-            Product links open Chewy.com, where current prices, availability, and reviews are listed.
-            {AFFILIATE
-              ? ' Pawfect Match earns a small commission on purchases through these links, at no extra cost to you — it helps keep the app free for rescues.'
-              : ' Pawfect Match isn’t paid for these links.'}
-          </p>
 
         </div>{/* end scrollable */}
 

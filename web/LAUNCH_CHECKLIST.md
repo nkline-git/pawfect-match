@@ -24,7 +24,7 @@ earlier migration against a real Postgres (PGlite), 23 behavior checks.
 | "Report a problem with this listing" | every pet page and detail sheet | Works now — opens /contact pre-filled with the pet |
 | Sponsored adoptions ("$150 adoption fee sponsored by …") | /admin → Ads → Sponsored adoptions | After 017 — pick a partner-rescue pet, sponsor, amount |
 | Printable sponsor pitch sheet | /sponsors/kit (Print / Save as PDF) | Works now; shows your domain once it's set |
-| Chewy affiliate links + FTC disclosure | Shop | Set `NEXT_PUBLIC_CHEWY_AFFILIATE_URL` in Vercel, redeploy |
+| Product cards (removed Dec 31, 2026) | Shop | Off until there are licensed product photos (Chewy affiliate feed or a sponsor brand). `lib/affiliate.ts` still has the Chewy link helper + `NEXT_PUBLIC_CHEWY_AFFILIATE_URL` for when they return |
 | Pet-insurance referral card | Saved page | Set `NEXT_PUBLIC_INSURANCE_REFERRAL_URL` + `NEXT_PUBLIC_INSURANCE_PARTNER`, redeploy |
 | Public support email | Privacy, Terms, contact page | Set `NEXT_PUBLIC_SUPPORT_EMAIL`, redeploy (optional) |
 
