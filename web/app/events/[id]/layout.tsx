@@ -11,7 +11,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .from('events')
     .select('title, event_type')
     .eq('id', id)
-    .single()
+    .eq('hidden', false)
+    .maybeSingle()
 
   if (!event) return { title: 'Event' }
 

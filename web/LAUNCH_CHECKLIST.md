@@ -8,6 +8,27 @@ _Last updated: November 30, 2026_
 > unreadable to visitors, the sponsor-report RPC exists, and the live feed
 > shows only real RescueGroups listings.
 
+## 🐾 Community overhaul (Jan 1, 2027)
+
+**Database:** run `supabase/migrations/018_community.sql` in the Supabase SQL
+editor (safe to re-run). Until it's applied the community still works, just
+without photos, comments, RSVPs and "near me". Tested with every earlier
+migration on a real Postgres (PGlite): 36 behavior checks.
+
+- Feed with a weekly question, topic filters, "Near me", photos, comments,
+  share links (/community/posts/…), delete-your-own, report anything
+- Happy Tails tab: adoption stories with photos
+- Events: grouped by week, near-me, RSVP counts (who's going stays private),
+  Google / Apple / Outlook calendar, map link, organizer can cancel
+- Guides: 6 adopter guides at /guides (static, in the sitemap)
+- "Happening near you": real Lost Pet SOS reports + upcoming local events
+- Fixes: admin "Hide content" now actually hides posts/events (it didn't),
+  authors can't un-hide or fake like counts, posting rate limits
+  (10 posts/hour, 40 comments/hour, 5 events/day), comments can be reported
+  and hidden from /admin → Reports
+- Photos are resized in the browser and re-encoded, which strips the GPS
+  location phones embed in pictures
+
 ## 🧰 Ready before you buy anything (Nov 29, 2026)
 
 Everything below is built and live; each piece switches on with a setting,

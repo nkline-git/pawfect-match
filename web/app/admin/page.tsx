@@ -355,6 +355,8 @@ export default function AdminPage() {
       await supabase.from('community_posts').update({ hidden: true }).eq('id', report.content_id)
     } else if (report.content_type === 'event') {
       await supabase.from('events').update({ hidden: true }).eq('id', report.content_id)
+    } else if (report.content_type === 'comment') {
+      await supabase.from('post_comments').update({ hidden: true }).eq('id', report.content_id)
     }
     await supabase.from('reports').update({ status: 'actioned' }).eq('id', report.id)
     setReports(prev => prev.map(r => r.id === report.id ? { ...r, status: 'actioned' } : r))
@@ -1010,7 +1012,7 @@ export default function AdminPage() {
                         {acting === report.id ? <Loader2 size={11} className="animate-spin" /> : <X size={11} />}
                         Dismiss
                       </button>
-                      {(report.content_type === 'post' || report.content_type === 'event') && (
+                      {(report.content_type === 'post' || report.content_type === 'event' || report.content_type === 'comment') && (
                         <button
                           onClick={() => hideContent(report)}
                           disabled={acting === report.id}
